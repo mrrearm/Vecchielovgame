@@ -12,7 +12,7 @@ Puoi aprirlo direttamente in qualsiasi browser (anche offline) oppure rigenerarl
 
 ## 2. Versione Android APK con GitHub Actions
 
-Non devi configurare nulla manualmente per le build base: su GitHub le **Actions** sono già attive di default.
+Il repository include la configurazione Capacitor (`capacitor.config.json`) e il workflow `.github/workflows/build-html-and-apk.yml`. Non devi configurare nulla manualmente per le build base: su GitHub le **Actions** sono già attive di default.
 
 1. Carica il progetto su GitHub (branch `main` o `master`).
 2. Apri la scheda **Actions** → **Build HTML & Android APK** (parte automaticamente al push, oppure premi **Run workflow**).
