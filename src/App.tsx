@@ -8,6 +8,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import appIconUrl from './assets/images/app-icon.png';
 import { GameCanvas } from './components/GameCanvas';
 import { BombIcon, EggIcon, GoldenEggIcon } from './components/ItemIcons';
 import { EggCatchEngine } from './game/engine';
@@ -46,173 +47,198 @@ export default function App() {
   return (
     <div className="h-dvh w-screen overflow-hidden bg-[#16120F] text-[#F5EFE6] flex flex-col">
       {/* Compact Unobtrusive Top HUD Bar with safe-area-inset-top protection for Android status bar */}
-      <header className="shrink-0 border-b border-stone-800/90 bg-[#1F1A16] pt-[env(safe-area-inset-top,0px)] px-3 md:px-5">
-        <div className="h-12 flex items-center justify-between gap-3">
-        {/* Zone 1: Brand Title & Level Context */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="font-display text-sm sm:text-base md:text-lg font-bold tracking-tight text-[#FAF3E8] whitespace-nowrap shrink-0 truncate max-w-[200px] sm:max-w-none">
-            La Vecchia e L&apos;Ov Game by Ray D
-          </span>
-          {currentHud.state !== 'TITLE_MENU' && (
-            <div className="hidden md:flex items-center gap-2 text-xs text-stone-400 truncate">
+      <header className="shrink-0 border-b border-stone-800/90 bg-[#1F1A16] pt-[env(safe-area-inset-top,0px)] px-2.5 sm:px-4 md:px-5">
+        <div className="h-12 flex items-center justify-between gap-2 sm:gap-3">
+          {/* Zone 1: Brand Title (always shown in Title Menu; hidden on narrow mobile during gameplay so score has full room) */}
+          <div
+            className={`items-center gap-2 min-w-0 ${
+              currentHud.state === 'TITLE_MENU' ? 'flex flex-1' : 'hidden sm:flex'
+            }`}
+          >
+            <img
+              src={appIconUrl}
+              alt=""
+              aria-hidden="true"
+              className="w-7 h-7 shrink-0 object-contain drop-shadow-sm"
+            />
+            <span className="font-display text-sm sm:text-base md:text-lg font-bold tracking-tight text-[#FAF3E8] truncate">
+              {currentHud.state === 'TITLE_MENU' ? (
+                <>La Vecchia e L&apos;Ov Game by Ray D</>
+              ) : (
+                <>
+                  <span className="xl:hidden">La Vecchia e L&apos;Ov</span>
+                  <span className="hidden xl:inline">La Vecchia e L&apos;Ov Game by Ray D</span>
+                </>
+              )}
+            </span>
+            {currentHud.state !== 'TITLE_MENU' && (
+              <div className="hidden md:flex items-center gap-2 text-xs text-stone-400 min-w-0">
+                <span aria-hidden="true" className="text-stone-600 shrink-0">
+                  ·
+                </span>
+                <span className="text-amber-300/95 font-medium whitespace-nowrap shrink-0">
+                  Livello {currentHud.level}
+                </span>
+                <span aria-hidden="true" className="text-stone-600 shrink-0 hidden lg:inline">
+                  /
+                </span>
+                <span className="truncate hidden lg:inline">{currentHud.levelTitle}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Zone 2: Clean Unboxed Tabular Metrics (shrink-0 so score is never covered) */}
+          {currentHud.state !== 'TITLE_MENU' ? (
+            <div className="flex items-center gap-2 sm:gap-3 md:gap-5 text-xs md:text-sm shrink-0">
+              <span className="sm:hidden text-amber-300/95 font-semibold whitespace-nowrap">
+                Lv.{currentHud.level}
+              </span>
+              <span aria-hidden="true" className="sm:hidden text-stone-700">
+                ·
+              </span>
+
+              <div className="flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+                <span className="hidden sm:inline text-stone-400">Punti</span>
+                <span className="font-mono-tabular text-sm md:text-base font-bold text-[#FAF3E8]">
+                  {currentHud.score.toLocaleString('it-IT')}
+                </span>
+                <span className="sm:hidden text-[11px] text-stone-400">pt</span>
+              </div>
+
+              <span aria-hidden="true" className="text-stone-700">
+                ·
+              </span>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                <span className="hidden sm:inline text-stone-400">Uova</span>
+                <span className="font-mono-tabular font-semibold text-amber-300">
+                  {Math.min(currentHud.eggsInLevel, currentHud.targetEggs)}/{currentHud.targetEggs}
+                </span>
+                <div
+                  className="hidden sm:block w-16 lg:w-24 h-1.5 bg-stone-800 rounded-full overflow-hidden"
+                  role="progressbar"
+                  aria-valuenow={currentHud.eggsInLevel}
+                  aria-valuemin={0}
+                  aria-valuemax={currentHud.targetEggs}
+                  aria-label="Progresso uova del livello"
+                >
+                  <div
+                    className="h-full bg-amber-400 transition-transform duration-150 origin-left"
+                    style={{ transform: `scaleX(${progressPct / 100})` }}
+                  />
+                </div>
+              </div>
+
+              <span aria-hidden="true" className="hidden lg:inline text-stone-700">
+                ·
+              </span>
+
+              <div className="hidden lg:flex items-baseline gap-1.5 whitespace-nowrap">
+                <span className="text-stone-400">Ritmo</span>
+                <span className="font-mono-tabular font-semibold text-stone-200">
+                  {currentHud.speedMultiplier.toFixed(2)}x
+                </span>
+              </div>
+
+              {currentHud.combo >= 3 && (
+                <>
+                  <span aria-hidden="true" className="hidden sm:inline text-stone-700">
+                    ·
+                  </span>
+                  <div className="hidden sm:flex items-baseline gap-1 whitespace-nowrap text-amber-400 font-semibold">
+                    <span>Serie</span>
+                    <span className="font-mono-tabular">x{currentHud.combo}</span>
+                  </div>
+                </>
+              )}
+
+              {currentHud.brokenEggsLimit !== null && (
+                <>
+                  <span aria-hidden="true" className="hidden xl:inline text-stone-700">
+                    ·
+                  </span>
+                  <div className="hidden xl:flex items-baseline gap-1.5 whitespace-nowrap text-stone-400">
+                    <span>Rotte</span>
+                    <span
+                      className={`font-mono-tabular font-semibold ${
+                        currentHud.brokenEggsCounter >= currentHud.brokenEggsLimit - 1
+                          ? 'text-amber-400'
+                          : 'text-stone-300'
+                      }`}
+                    >
+                      {currentHud.brokenEggsCounter}/{currentHud.brokenEggsLimit}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="hidden sm:flex items-center gap-2 text-xs text-stone-400 whitespace-nowrap shrink-0">
+              <span>Record</span>
               <span aria-hidden="true" className="text-stone-600">
                 ·
               </span>
-              <span className="text-amber-300/95 font-medium whitespace-nowrap">
-                Livello {currentHud.level}
-              </span>
-              <span aria-hidden="true" className="text-stone-600">
-                /
-              </span>
-              <span className="truncate">{currentHud.levelTitle}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Zone 2: Clean Unboxed Tabular Metrics */}
-        {currentHud.state !== 'TITLE_MENU' ? (
-          <div className="flex items-center gap-3 md:gap-5 text-xs md:text-sm">
-            <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="hidden sm:inline text-stone-400">Punti</span>
-              <span className="font-mono-tabular text-sm md:text-base font-bold text-[#FAF3E8]">
-                {currentHud.score.toLocaleString('it-IT')}
-              </span>
-            </div>
-
-            <span aria-hidden="true" className="text-stone-700">
-              ·
-            </span>
-
-            <div className="flex items-center gap-2 whitespace-nowrap">
-              <span className="hidden sm:inline text-stone-400">Uova</span>
               <span className="font-mono-tabular font-semibold text-amber-300">
-                {Math.min(currentHud.eggsInLevel, currentHud.targetEggs)}/{currentHud.targetEggs}
-              </span>
-              <div
-                className="hidden sm:block w-16 lg:w-24 h-1.5 bg-stone-800 rounded-full overflow-hidden"
-                role="progressbar"
-                aria-valuenow={currentHud.eggsInLevel}
-                aria-valuemin={0}
-                aria-valuemax={currentHud.targetEggs}
-                aria-label="Progresso uova del livello"
-              >
-                <div
-                  className="h-full bg-amber-400 transition-transform duration-150 origin-left"
-                  style={{ transform: `scaleX(${progressPct / 100})` }}
-                />
-              </div>
-            </div>
-
-            <span aria-hidden="true" className="hidden lg:inline text-stone-700">
-              ·
-            </span>
-
-            <div className="hidden lg:flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="text-stone-400">Ritmo</span>
-              <span className="font-mono-tabular font-semibold text-stone-200">
-                {currentHud.speedMultiplier.toFixed(2)}x
-              </span>
-            </div>
-
-            {currentHud.combo >= 3 && (
-              <>
-                <span aria-hidden="true" className="hidden sm:inline text-stone-700">
-                  ·
-                </span>
-                <div className="hidden sm:flex items-baseline gap-1 whitespace-nowrap text-amber-400 font-semibold">
-                  <span>Serie</span>
-                  <span className="font-mono-tabular">x{currentHud.combo}</span>
-                </div>
-              </>
-            )}
-
-            {currentHud.brokenEggsLimit !== null && (
-              <>
-                <span aria-hidden="true" className="hidden xl:inline text-stone-700">
-                  ·
-                </span>
-                <div className="hidden xl:flex items-baseline gap-1.5 whitespace-nowrap text-stone-400">
-                  <span>Rotte</span>
-                  <span
-                    className={`font-mono-tabular font-semibold ${
-                      currentHud.brokenEggsCounter >= currentHud.brokenEggsLimit - 1
-                        ? 'text-amber-400'
-                        : 'text-stone-300'
-                    }`}
-                  >
-                    {currentHud.brokenEggsCounter}/{currentHud.brokenEggsLimit}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="hidden sm:flex items-center gap-2 text-xs text-stone-400 whitespace-nowrap">
-            <span>Record</span>
-            <span aria-hidden="true" className="text-stone-600">
-              ·
-            </span>
-            <span className="font-mono-tabular font-semibold text-amber-300">
-              {currentHud.bestScore.toLocaleString('it-IT')} pt
-            </span>
-          </div>
-        )}
-
-        {/* Zone 3: Lives + Audio & Pause Affordances */}
-        <div className="flex items-center gap-2 shrink-0">
-          {currentHud.state !== 'TITLE_MENU' && (
-            <div
-              className="flex items-center gap-1 pr-1"
-              aria-label={`Vite rimaste: ${currentHud.lives} su ${currentHud.maxLives}`}
-            >
-              <div className="flex items-center gap-0.5 sm:gap-1">
-                {Array.from({ length: currentHud.maxLives }).map((_, idx) => {
-                  const active = idx < currentHud.lives;
-                  return (
-                    <Heart
-                      key={idx}
-                      className={`w-4 h-4 transition-transform duration-150 ${
-                        active
-                          ? 'text-red-500 fill-red-500 scale-100'
-                          : 'text-stone-700 fill-transparent scale-90'
-                      }`}
-                      aria-hidden="true"
-                    />
-                  );
-                })}
-              </div>
-              <span className="font-mono-tabular text-xs font-semibold text-stone-300 ml-0.5">
-                {currentHud.lives}
+                {currentHud.bestScore.toLocaleString('it-IT')} pt
               </span>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleToggleMute}
-            aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
-            title={muted ? 'Attiva audio' : 'Disattiva audio'}
-            className="w-9 h-9 rounded-lg border border-stone-700/80 bg-stone-900/70 hover:bg-stone-800 text-stone-200 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
+          {/* Zone 3: Lives + Audio & Pause Affordances */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {currentHud.state !== 'TITLE_MENU' && (
+              <div
+                className="flex items-center gap-1 pr-0.5 sm:pr-1"
+                aria-label={`Vite rimaste: ${currentHud.lives} su ${currentHud.maxLives}`}
+              >
+                <div className="flex items-center gap-0.5 sm:gap-1">
+                  {Array.from({ length: currentHud.maxLives }).map((_, idx) => {
+                    const active = idx < currentHud.lives;
+                    return (
+                      <Heart
+                        key={idx}
+                        className={`w-3.5 h-3.5 sm:w-4 sm:h-4 transition-transform duration-150 ${
+                          active
+                            ? 'text-red-500 fill-red-500 scale-100'
+                            : 'text-stone-700 fill-transparent scale-90'
+                        }`}
+                        aria-hidden="true"
+                      />
+                    );
+                  })}
+                </div>
+                <span className="hidden sm:inline font-mono-tabular text-xs font-semibold text-stone-300 ml-0.5">
+                  {currentHud.lives}
+                </span>
+              </div>
+            )}
 
-          {(currentHud.state === 'PLAYING' || currentHud.state === 'PAUSED') && (
             <button
               type="button"
-              onClick={() => engine.togglePause()}
-              aria-label={currentHud.state === 'PAUSED' ? 'Riprendi partita' : 'Metti in pausa'}
-              title={currentHud.state === 'PAUSED' ? 'Riprendi (P)' : 'Pausa (P)'}
-              className="w-9 h-9 rounded-lg border border-stone-700/80 bg-stone-900/70 hover:bg-stone-800 text-stone-200 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
+              onClick={handleToggleMute}
+              aria-label={muted ? 'Attiva audio' : 'Disattiva audio'}
+              title={muted ? 'Attiva audio' : 'Disattiva audio'}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-stone-700/80 bg-stone-900/70 hover:bg-stone-800 text-stone-200 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
             >
-              {currentHud.state === 'PAUSED' ? (
-                <Play className="w-4 h-4" />
-              ) : (
-                <Pause className="w-4 h-4" />
-              )}
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
-          )}
-        </div>
+
+            {(currentHud.state === 'PLAYING' || currentHud.state === 'PAUSED') && (
+              <button
+                type="button"
+                onClick={() => engine.togglePause()}
+                aria-label={currentHud.state === 'PAUSED' ? 'Riprendi partita' : 'Metti in pausa'}
+                title={currentHud.state === 'PAUSED' ? 'Riprendi (P)' : 'Pausa (P)'}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg border border-stone-700/80 bg-stone-900/70 hover:bg-stone-800 text-stone-200 flex items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-amber-400 cursor-pointer"
+              >
+                {currentHud.state === 'PAUSED' ? (
+                  <Play className="w-4 h-4" />
+                ) : (
+                  <Pause className="w-4 h-4" />
+                )}
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -223,22 +249,27 @@ export default function App() {
 
           {/* TITLE MENU OVERLAY */}
           {currentHud.state === 'TITLE_MENU' && (
-            <div className="absolute inset-0 rounded-xl bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-3.5 sm:p-5">
-              <div className="w-full max-w-[440px] bg-[#1F1A16]/95 border border-stone-700/80 rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div className="absolute inset-0 rounded-xl bg-stone-950/50 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
+              <div className="w-full max-w-[440px] max-h-full overflow-y-auto bg-[#1F1A16]/95 border border-stone-700/80 rounded-2xl p-4 sm:p-5 shadow-2xl">
                 <div className="text-center">
-                  <p className="text-xs font-medium tracking-wide text-amber-400/95 mb-1">
+                  <img
+                    src={appIconUrl}
+                    alt="La Vecchia e L'Ov"
+                    className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-2 object-contain drop-shadow-md"
+                  />
+                  <p className="text-xs font-medium tracking-wide text-amber-400/95 mb-0.5">
                     Game by Ray D
                   </p>
-                  <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#FAF3E8] text-balance">
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#FAF3E8] text-balance">
                     La Vecchia e L&apos;Ov
                   </h1>
-                  <p className="mt-2 text-xs sm:text-sm text-stone-300 leading-relaxed">
+                  <p className="mt-1.5 text-xs sm:text-sm text-stone-300 leading-relaxed">
                     Muovi la vecchietta con la sua cesta per raccogliere le uova dai cesti sospesi. Ogni livello accelera: evita le bombe o perdi una vita.
                   </p>
                 </div>
 
                 {/* Clean 3-column item legend */}
-                <div className="mt-5 pt-4 border-t border-stone-800 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-4 pt-3.5 border-t border-stone-800 grid grid-cols-3 gap-2 text-center">
                   <div className="flex flex-col items-center gap-1">
                     <EggIcon className="w-9 h-9" />
                     <span className="text-xs font-semibold text-[#FAF3E8]">

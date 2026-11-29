@@ -107,6 +107,61 @@ public class MainActivity extends BridgeActivity {
   console.log('Patched MainActivity.java (status bar & display cutout insets applied).');
 }
 
+function patchLauncherIcons() {
+  const iconsSrcRoot = path.resolve(rootDir, 'android-icons');
+  const resDir = path.resolve(androidDir, 'app/src/main/res');
+  if (!fs.existsSync(iconsSrcRoot)) {
+    throw new Error(`Android icons directory not found at ${iconsSrcRoot}`);
+  }
+
+  const densities = [
+    'mipmap-mdpi',
+    'mipmap-hdpi',
+    'mipmap-xhdpi',
+    'mipmap-xxhdpi',
+    'mipmap-xxxhdpi',
+  ];
+
+  for (const density of densities) {
+    const srcDensityDir = path.resolve(iconsSrcRoot, density);
+    const destDensityDir = path.resolve(resDir, density);
+    fs.mkdirSync(destDensityDir, { recursive: true });
+    for (const fileName of [
+      'ic_launcher.png',
+      'ic_launcher_round.png',
+      'ic_launcher_foreground.png',
+    ]) {
+      const srcFile = path.resolve(srcDensityDir, fileName);
+      if (fs.existsSync(srcFile)) {
+        fs.copyFileSync(srcFile, path.resolve(destDensityDir, fileName));
+      }
+    }
+  }
+
+  // Ensure adaptive icon background & XMLs use warm cream background so the circular badge never clips
+  const valuesDir = path.resolve(resDir, 'values');
+  fs.mkdirSync(valuesDir, { recursive: true });
+  fs.writeFileSync(
+    path.resolve(valuesDir, 'ic_launcher_background.xml'),
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFFDF8</color>\n</resources>\n`,
+    'utf8'
+  );
+
+  const anydpiDir = path.resolve(resDir, 'mipmap-anydpi-v26');
+  fs.mkdirSync(anydpiDir, { recursive: true });
+  const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+`;
+  fs.writeFileSync(path.resolve(anydpiDir, 'ic_launcher.xml'), adaptiveXml, 'utf8');
+  fs.writeFileSync(path.resolve(anydpiDir, 'ic_launcher_round.xml'), adaptiveXml, 'utf8');
+
+  console.log('Patched Android launcher & adaptive icons across all densities.');
+}
+
 patchStringsXml();
 patchManifest();
 patchMainActivity();
+patchLauncherIcons();

@@ -68,6 +68,27 @@ async function exportStandaloneHtml() {
     throw new Error(`Could not locate script tag for ${jsFile}`);
   }
 
+  // Inline favicon and touch icon so the standalone HTML keeps its icon completely offline
+  const faviconPath = path.resolve(rootDir, 'public/favicon.png');
+  if (fs.existsSync(faviconPath)) {
+    const faviconB64 = fs.readFileSync(faviconPath).toString('base64');
+    html = html.replace(
+      /<link[^>]+href="\.\/favicon\.png"[^>]*>/i,
+      () => `<link rel="icon" type="image/png" href="data:image/png;base64,${faviconB64}" />`
+    );
+  }
+  const touchIconPath = path.resolve(rootDir, 'public/icon-192.png');
+  if (fs.existsSync(touchIconPath)) {
+    const touchB64 = fs.readFileSync(touchIconPath).toString('base64');
+    html = html.replace(
+      /<link[^>]+href="\.\/icon-192\.png"[^>]*>/i,
+      () =>
+        `<link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,${touchB64}" />`
+    );
+  }
+  // Remove external manifest & og:image relative links in single-file offline HTML
+  html = html.replace(/\s*<link[^>]+rel="manifest"[^>]*>\s*/i, '\n');
+
   // Remove the external module script tag from <head> and inject the inline IIFE before </body>
   html = html.replace(jsTagRegex, () => '');
   html = html.replace(/<\/body>/i, () => `<script>\n${safeJs}\n</script>\n</body>`);

@@ -1,0 +1,24 @@
+{
+  "name": "La Vecchia e L'Ov Game by Ray D",
+  "short_name": "La Vecchia e L'Ov",
+  "description": "Aiuta la vecchietta con la sua cesta a raccogliere le uova dai cesti ed evita le bombe.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16120F",
+  "theme_color": "#1F1A16",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
