@@ -1,11 +1,31 @@
-<div align="center">
+# La Vecchia e L'Ov Game by Ray D
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Gioco arcade verticale **9:16** a livelli in cui guidi la vecchietta con la sua cesta per raccogliere le uova che cadono dai cesti sospesi, evitando le bombe accese mentre la velocità aumenta a ogni livello.
 
-  <h1>Built with AI Studio</h2>
+## 1. Versione HTML (già pronta)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Il file singolo autonomo è già incluso in:
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- `release/la-vecchia-e-lov.html`
 
-</div>
+Puoi aprirlo direttamente in qualsiasi browser (anche offline) oppure rigenerarlo in locale con `npm run export:html`.
+
+## 2. Versione Android APK con GitHub Actions
+
+Non devi configurare nulla manualmente per le build base: su GitHub le **Actions** sono già attive di default.
+
+1. Carica il progetto su GitHub (branch `main` o `master`).
+2. Apri la scheda **Actions** → **Build HTML & Android APK** (parte automaticamente al push, oppure premi **Run workflow**).
+3. Al termine, scarica dagli **Artifacts**:
+   - `La-Vecchia-e-LOv-APK` (`La-Vecchia-e-LOv-by-Ray-D.apk`)
+   - `La-Vecchia-e-LOv-HTML` (`la-vecchia-e-lov.html`)
+4. **Barra di stato Android**: `scripts/patch-android.mjs` imposta la barra di stato scura (`#1F1A16`) con icone bianche e applica i margini nativi `WindowInsetsCompat` (status bar + fotocamera/notch + barra di navigazione), così l'header del gioco resta sempre sotto orario e batteria anche su Android 15+.
+5. *(Opzionale)* Per pubblicare automaticamente una **GitHub Release** su tag `v1.0.0`, verifica in **Settings → Actions → General → Workflow permissions** che sia selezionato **Read and write permissions**.
+
+## 3. GitHub Pages (opzionale, solo se vuoi un link online)
+
+Non è necessario attivare **Pages** per avere HTML e APK. Se però vuoi anche un indirizzo web giocabile online:
+
+1. Vai in **Settings → Pages** del repository.
+2. In **Build and deployment → Source** seleziona **GitHub Actions**.
+3. Apri la scheda **Actions → Deploy GitHub Pages** e clicca **Run workflow**.

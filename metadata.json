@@ -1,0 +1,6 @@
+{
+  "name": "Pioggia di Uova",
+  "description": "Gioco arcade a livelli dove raccogli le uova che cadono dai cesti evitando le bombe mentre il ritmo accelera.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
