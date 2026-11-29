@@ -6,6 +6,27 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const androidDir = path.resolve(rootDir, 'android');
 
+function patchStringsXml() {
+  const stringsPath = path.resolve(
+    androidDir,
+    'app/src/main/res/values/strings.xml'
+  );
+  if (!fs.existsSync(stringsPath)) {
+    throw new Error(`strings.xml not found at ${stringsPath}`);
+  }
+  let xml = fs.readFileSync(stringsPath, 'utf8');
+  // Escape any unescaped apostrophes inside <string> values so aapt2 never fails on "L'Ov"
+  xml = xml.replace(
+    /(<string\b[^>]*>)([\s\S]*?)(<\/string>)/g,
+    (_, open, content, close) => {
+      const escaped = content.replace(/(?<!\\)'/g, "\\'");
+      return `${open}${escaped}${close}`;
+    }
+  );
+  fs.writeFileSync(stringsPath, xml, 'utf8');
+  console.log('Patched strings.xml (escaped apostrophes for aapt2).');
+}
+
 function patchManifest() {
   const manifestPath = path.resolve(
     androidDir,
@@ -86,5 +107,6 @@ public class MainActivity extends BridgeActivity {
   console.log('Patched MainActivity.java (status bar & display cutout insets applied).');
 }
 
+patchStringsXml();
 patchManifest();
 patchMainActivity();
